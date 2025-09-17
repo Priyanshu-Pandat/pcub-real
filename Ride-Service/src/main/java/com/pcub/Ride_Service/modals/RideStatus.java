@@ -1,0 +1,6 @@
+package com.pcub.Ride_Service.modals;
+
+public enum RideStatus {
+    DRIVER_ARRIVED, REQUESTED, ASSIGNED, COMPLETED, CANCELLED,  NO_DRIVER_FOUND_PENDING_USER_ACTION,STARTED
+
+}

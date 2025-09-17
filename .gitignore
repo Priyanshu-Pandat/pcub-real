@@ -1,0 +1,21 @@
+# Sensitive
+*.env
+*.json
+
+# IDE / OS
+.idea/
+.vscode/
+*.iml
+*.class
+
+# Build
+target/
+build/
+*.log
+
+# Node
+node_modules/
+
+# Windows junk
+Thumbs.db
+desktop.ini
