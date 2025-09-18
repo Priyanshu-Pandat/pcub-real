@@ -179,6 +179,7 @@ public ResponseEntity<ApiResponse> retryRideWithIncreasedFare(
 
 
 
+
     //🔖🔖🔖🔖🔖🔖🔖🔖🔖🔖🔖🔖🔖🔖🔖 ****** Check OTP For Ride ****** 🔖🔖🔖🔖🔖🔖🔖🔖🔖🔖🔖🔖🔖🔖🔖🔖🔖🔖 //
 
     @PostMapping("/{rideId}/start-ride")
@@ -299,6 +300,37 @@ public ResponseEntity<ApiResponse> retryRideWithIncreasedFare(
         return ResponseEntity.ok(new ApiResponse<>(true, response, "Ride final fare"));
 
     }
+
+
+
+    //🔖🔖🔖🔖🔖🔖🔖🔖🔖🔖🔖🔖🔖🔖 ******  Cancel Ride   ****** 🔖🔖🔖🔖🔖🔖🔖🔖🔖🔖🔖🔖🔖🔖🔖 //
+
+    @PostMapping("/{rideId}/cancel")
+    public ResponseEntity<ApiResponse<Ride>> cancelRide(
+            @PathVariable Long rideId,
+            @RequestHeader("X-User-Id") Long userId,
+            @RequestParam("role") String role,   // "RIDER" or "DRIVER"
+            @Valid @RequestBody CancelRideRequest request
+    ) {
+        try {
+            Ride ride = driverRelatedService.cancelRide(rideId, userId, role, request);
+            return ResponseEntity.ok(new ApiResponse<>(true, ride, "Ride cancelled successfully"));
+        } catch (IllegalStateException e) {
+            return ResponseEntity.badRequest()
+                    .body(new ApiResponse<>(false, null, e.getMessage()));
+        } catch (SecurityException e) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body(new ApiResponse<>(false, null, e.getMessage()));
+        } catch (DATANotAvailableException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(new ApiResponse<>(false, null, e.getMessage()));
+        } catch (Exception e) {
+            log.error("❌ Error cancelling ride {}: {}", rideId, e.getMessage());
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(new ApiResponse<>(false, null, "Failed to cancel ride"));
+        }
+    }
+
 
 
 }

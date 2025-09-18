@@ -1,7 +1,9 @@
 package com.pcub.Ride_Service.service;
 
+import com.pcub.Ride_Service.dtos.CancelRideRequest;
 import com.pcub.Ride_Service.dtos.RideFareSummaryResponse;
 import com.pcub.Ride_Service.dtos.RideStatusResponse;
+import com.pcub.Ride_Service.entity.Ride;
 import com.pcub.Ride_Service.modals.RideCompletionResponse;
 import com.pcub.Ride_Service.modals.RideCompletionStatusResponse;
 
@@ -23,6 +25,7 @@ public interface RideDriverRelatedService {
     RideCompletionResponse attemptCompleteRide(Long rideId, Long driverId,
                                                Double currentLat, Double currentLng);
     RideCompletionResponse handleRiderConfirmation(Long rideId, Long userId, boolean confirmed);
+    public Ride cancelRide(Long rideId, Long userId, String role, CancelRideRequest request);
 
     RideCompletionStatusResponse getCompletionStatus(Long rideId);
 

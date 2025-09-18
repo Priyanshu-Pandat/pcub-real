@@ -27,6 +27,7 @@ import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.Date;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Random;
 
 @Service
@@ -493,6 +494,7 @@ public RideStatusResponse markRideStatus(Long rideId) {
                 return RideCompletionResponse.error("Ride completion rejected by rider");
             }
 
+
         } catch (Exception e) {
             log.error("❌ Error handling rider confirmation for ride {}: {}", rideId, e.getMessage());
             return RideCompletionResponse.error("Failed to process confirmation");
@@ -617,6 +619,50 @@ public RideStatusResponse markRideStatus(Long rideId) {
         redisTemplate.convertAndSend("ride:completed", eventJson);
 
         log.info("✅ Ride {} COMPLETED and Redis cleaned for driver {}", rideId, driverId);
+    }
+
+    public Ride cancelRide(Long rideId, Long userId, String role, CancelRideRequest request) {
+
+        Optional<Ride> rideOpt = rideRepository.findById(rideId);
+        if (rideOpt.isEmpty()) {
+            throw new DATANotAvailableException("Ride not found");
+        }
+
+        Ride ride = rideOpt.get();
+
+        // Already started/completed?
+        if (ride.getStatus() == RideStatus.STARTED || ride.getStatus() == RideStatus.COMPLETED) {
+            throw new IllegalStateException("Ride already started/completed, cannot cancel");
+        }
+
+        // Validation: Rider cancel
+        if ("RIDER".equalsIgnoreCase(role) && !ride.getUserId().equals(userId)) {
+            throw new SecurityException("Rider not authorized to cancel this ride");
+        }
+
+        // Validation: Driver cancel
+        if ("DRIVER".equalsIgnoreCase(role) &&
+                (ride.getDriverId() == null || !ride.getDriverId().equals(userId))) {
+            throw new SecurityException("Driver not authorized to cancel this ride");
+        }
+
+        // Update ride
+        ride.setStatus(RideStatus.CANCELLED);
+        ride.setCancelledBy(role.toUpperCase());
+        ride.setCancelReason(request.getReason());
+        ride.setCancelledAt(LocalDateTime.now());
+
+        rideRepository.save(ride);
+
+        log.info("❌ Ride {} cancelled by {} (UserId: {}) with reason: {}",
+                rideId, role, userId, request.getReason());
+        redisTemplate.delete("driver:ride:" + ride.getDriverId());
+        redisTemplate.delete("ride:otp:" + rideId);
+        redisTemplate.delete("ride:completion:pending:" + rideId);
+        redisTemplate.delete("ride:pickup:" + rideId);
+        redisTemplate.delete("ride:status:" + rideId);
+        redisTemplate.delete("ride:assigned:" + rideId);
+        return ride;
     }
 
 

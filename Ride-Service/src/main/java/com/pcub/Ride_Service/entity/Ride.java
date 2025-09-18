@@ -44,12 +44,16 @@ public class Ride {
     private Boolean isPaymentCompleted;
 
     private Boolean isCancelled;
-    private String cancellationReason;
+    private String cancelledBy;      // "RIDER" or "DRIVER"
+    private String cancelReason;     // reason text
     private LocalDateTime cancelledAt;
 
     private LocalDateTime startTime;
     private LocalDateTime endTime;
     private LocalDateTime createdAt;
     private LocalDateTime arrivedAt;    // When driver clicked ‘Arrived’
-    private Double waitTimeFare;        // Extra wait charge (Rs.)
+    private Double waitTimeFare;// Extra wait charge (Rs.)
+
+
+
 }
